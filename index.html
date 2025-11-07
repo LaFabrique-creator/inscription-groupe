@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Inscription aux groupes</title>
+  <style>
+    /* Ton CSS original inchangé */
+    /* ... (tout le contenu CSS que tu avais déjà) ... */
+  </style>
+</head>
+<body>
+  <!-- Ton HTML original inchangé -->
+  <div class="container">
+    <!-- (tout le contenu du corps comme avant) -->
+  </div>
+
+  <script>
+    const MAX_PAR_GROUPE = 7;
+    let inscriptions = { A: [], B: [], C: [] };
+
+    // Charger les données
+    function loadData() {
+      const data = localStorage.getItem('inscriptions_groupes');
+      if (data) inscriptions = JSON.parse(data);
+      updatePlacesDisplay();
+      displayInscriptions();
+    }
+
+    // Sauvegarder les données
+    function saveData() {
+      localStorage.setItem('inscriptions_groupes', JSON.stringify(inscriptions));
+    }
+
+    // Le reste du JavaScript est identique
+    // (tu peux reprendre exactement ton code à partir de "function switchTab(tabName)" jusqu’à la fin)
+  </script>
+</body>
+</html>
