@@ -5,35 +5,276 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Inscription aux groupes</title>
   <style>
-    /* Ton CSS original inchangé */
-    /* ... (tout le contenu CSS que tu avais déjà) ... */
+    *{margin:0;padding:0;box-sizing:border-box;}
+    body{
+      font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;
+      background:linear-gradient(135deg,#667eea 0%,#764ba2 100%);
+      min-height:100vh;display:flex;justify-content:center;align-items:center;padding:20px;
+    }
+    .container{
+      background:white;border-radius:20px;box-shadow:0 20px 60px rgba(0,0,0,0.3);
+      max-width:800px;width:100%;padding:40px;
+    }
+    h1{text-align:center;color:#667eea;margin-bottom:10px;}
+    .subtitle{text-align:center;color:#666;margin-bottom:30px;}
+    .tabs{display:flex;gap:10px;margin-bottom:30px;border-bottom:2px solid #e0e0e0;}
+    .tab{flex:1;padding:12px 20px;background:none;border:none;color:#666;font-weight:600;cursor:pointer;border-bottom:3px solid transparent;}
+    .tab.active{color:#667eea;border-bottom-color:#667eea;}
+    .tab-content{display:none;}
+    .tab-content.active{display:block;}
+
+    /* Champs alignés */
+    .form-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 15px;
+      margin-bottom: 20px;
+    }
+    .form-row label {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      font-weight: 600;
+      color: #444;
+    }
+    .form-row input {
+      padding: 10px;
+      border: 2px solid #e0e0e0;
+      border-radius: 8px;
+      margin-top: 5px;
+      width: 100%;
+    }
+
+    .groupe-section{
+      margin-top:30px;padding:20px;background:#f8f9ff;border-radius:15px;
+    }
+    .groupe-option{
+      display:flex;flex-direction:column;
+      padding:15px;margin-bottom:12px;background:white;border:2px solid #e0e0e0;
+      border-radius:10px;cursor:pointer;transition:all .3s;
+    }
+    .groupe-option:hover{border-color:#667eea;}
+    .groupe-option.selected{border-color:#667eea;background:#f0f3ff;}
+    .groupe-dates{
+      margin-left:30px;
+      color:#444;
+      font-size:15px;
+      font-style:italic;
+    }
+
+    .btn-submit{
+      width:100%;padding:15px;background:linear-gradient(135deg,#667eea 0%,#764ba2 100%);
+      color:white;border:none;border-radius:10px;font-weight:600;cursor:pointer;margin-top:30px;
+    }
+    .btn-secondary{
+      padding:10px 20px;background:white;color:#667eea;border:2px solid #667eea;
+      border-radius:8px;font-weight:600;cursor:pointer;
+    }
+    .message{padding:15px;border-radius:10px;margin-top:20px;text-align:center;display:none;font-weight:600;}
+    .message.success{background:#d4edda;color:#155724;display:block;}
+    .message.error{background:#f8d7da;color:#721c24;display:block;}
+    .admin-actions{margin-top:30px;padding-top:20px;border-top:2px solid #e0e0e0;display:flex;gap:10px;justify-content:center;}
+    .hidden{display:none;}
+
+    table{width:100%;border-collapse:collapse;margin-bottom:20px;}
+    th,td{text-align:left;padding:10px 12px;border-bottom:1px solid #e0e0e0;}
+    th{background:#667eea;color:white;font-weight:600;}
+    tr:nth-child(even){background:#f9f9f9;}
+    tr:hover{background:#eef1ff;}
+    h3{margin-top:25px;margin-bottom:8px;color:#667eea;}
   </style>
 </head>
 <body>
-  <!-- Ton HTML original inchangé -->
   <div class="container">
-    <!-- (tout le contenu du corps comme avant) -->
+    <h1>Inscription aux groupes</h1>
+    <p class="subtitle">Moulage avec Nicolas Schneider</p>
+
+    <div class="tabs">
+      <button class="tab active" onclick="switchTab('inscription')">Inscription</button>
+      <button class="tab" onclick="switchTab('liste')">Liste des inscrits</button>
+      <button class="tab" onclick="switchTab('admin')">Administrateur</button>
+    </div>
+
+    <!-- Onglet Inscription -->
+    <div id="tab-inscription" class="tab-content active">
+      <form id="inscriptionForm">
+        <div class="form-row">
+          <label>Nom *<input type="text" id="nom" required></label>
+          <label>Prénom *<input type="text" id="prenom" required></label>
+          <label>Email *<input type="email" id="email" required></label>
+        </div>
+
+        <div class="groupe-section">
+          <h2>Choix du groupe *</h2>
+
+          <label class="groupe-option" id="option-a">
+            <div><input type="radio" name="groupe" value="A" required> <strong>Groupe A</strong></div>
+            <div class="groupe-dates">Moulage : 20/21 Novembre + Tirage : 11/12 Décembre</div>
+          </label>
+
+          <label class="groupe-option" id="option-b">
+            <div><input type="radio" name="groupe" value="B"> <strong>Groupe B</strong></div>
+            <div class="groupe-dates">Moulage : 27/28 Novembre + Tirage : 18/19 Décembre</div>
+          </label>
+
+          <label class="groupe-option" id="option-c">
+            <div><input type="radio" name="groupe" value="C"> <strong>Groupe C</strong></div>
+            <div class="groupe-dates">Moulage : 4/5 Décembre + Tirage : 8/9 Janvier</div>
+          </label>
+        </div>
+
+        <button type="submit" class="btn-submit">✓ Valider mon inscription</button>
+      </form>
+      <div class="message" id="message"></div>
+    </div>
+
+    <!-- Onglet Liste -->
+    <div id="tab-liste" class="tab-content">
+      <div id="inscriptions-container"></div>
+      <div class="admin-actions">
+        <button class="btn-secondary" onclick="exportData()">📥 Exporter les données</button>
+      </div>
+    </div>
+
+    <!-- Onglet Administrateur -->
+    <div id="tab-admin" class="tab-content">
+      <h2>Accès administrateur</h2>
+      <p>Veuillez entrer le mot de passe pour accéder aux fonctions réservées.</p>
+      <input type="password" id="adminPassword" placeholder="Mot de passe" style="width:100%;padding:10px;margin-top:10px;border:2px solid #e0e0e0;border-radius:8px;">
+      <button class="btn-submit" style="margin-top:15px;" onclick="loginAdmin()">Connexion</button>
+      <div id="adminPanel" class="hidden">
+        <h3 style="margin-top:25px;">Outils administrateur</h3>
+        <button class="btn-secondary" onclick="exportData()">📥 Exporter les données</button>
+        <button class="btn-secondary" style="background:#f8d7da;color:#721c24;border-color:#f5c6cb;" onclick="resetData()">🔄 Réinitialiser les inscriptions</button>
+      </div>
+      <div class="message" id="adminMessage"></div>
+    </div>
   </div>
 
   <script>
     const MAX_PAR_GROUPE = 7;
     let inscriptions = { A: [], B: [], C: [] };
+    let adminConnecte = false;
 
-    // Charger les données
-    function loadData() {
-      const data = localStorage.getItem('inscriptions_groupes');
-      if (data) inscriptions = JSON.parse(data);
-      updatePlacesDisplay();
-      displayInscriptions();
+    function loadData(){
+      const data=localStorage.getItem('inscriptions_groupes');
+      if(data) inscriptions=JSON.parse(data);
+      updatePlacesDisplay(); displayInscriptions();
     }
 
-    // Sauvegarder les données
-    function saveData() {
+    function saveData(){
       localStorage.setItem('inscriptions_groupes', JSON.stringify(inscriptions));
     }
 
-    // Le reste du JavaScript est identique
-    // (tu peux reprendre exactement ton code à partir de "function switchTab(tabName)" jusqu’à la fin)
+    function switchTab(tabName){
+      document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+      document.querySelectorAll('.tab-content').forEach(c=>c.classList.remove('active'));
+      event.target.classList.add('active');
+      document.getElementById('tab-'+tabName).classList.add('active');
+      if(tabName==='liste') displayInscriptions();
+    }
+
+    function updatePlacesDisplay(){
+      ['A','B','C'].forEach(g=>{
+        const count=inscriptions[g].length;
+        const remaining=MAX_PAR_GROUPE-count;
+        const o=document.getElementById(`option-${g.toLowerCase()}`);
+        const r=o.querySelector('input[type="radio"]');
+        if(remaining===0){o.classList.add('disabled');r.disabled=true;}
+        else{o.classList.remove('disabled');r.disabled=false;}
+      });
+    }
+
+    function displayInscriptions(){
+      const c=document.getElementById('inscriptions-container');
+      c.innerHTML='';
+      ['A','B','C'].forEach(g=>{
+        const section=document.createElement('div');
+        const h=document.createElement('h3');
+        h.textContent=`Groupe ${g} (${inscriptions[g].length}/${MAX_PAR_GROUPE})`;
+        section.appendChild(h);
+
+        if(inscriptions[g].length===0){
+          const p=document.createElement('p');
+          p.textContent='Aucun étudiant inscrit.';
+          section.appendChild(p);
+        } else {
+          const table=document.createElement('table');
+          table.innerHTML=`<tr><th>Nom</th><th>Prénom</th><th>Email</th></tr>`;
+          inscriptions[g].forEach(s=>{
+            const row=document.createElement('tr');
+            row.innerHTML=`<td>${s.nom}</td><td>${s.prenom}</td><td>${s.email}</td>`;
+            table.appendChild(row);
+          });
+          section.appendChild(table);
+        }
+        c.appendChild(section);
+      });
+    }
+
+    function exportData(){
+      let contenu="📋 LISTE DES INSCRIPTIONS PAR GROUPE\n\n";
+      ['A','B','C'].forEach(g=>{
+        contenu+=`=== Groupe ${g} (${inscriptions[g].length}/${MAX_PAR_GROUPE}) ===\n`;
+        if(inscriptions[g].length===0){contenu+="Aucun étudiant inscrit.\n\n";}
+        else{
+          inscriptions[g].forEach((s,i)=>{
+            contenu+=`${i+1}. ${s.nom} ${s.prenom} - ${s.email}\n`;
+          });
+          contenu+="\n";
+        }
+      });
+      const blob=new Blob([contenu],{type:'text/plain;charset=utf-8'});
+      const url=URL.createObjectURL(blob);
+      const a=document.createElement('a');
+      a.href=url;a.download='inscriptions_groupes.txt';a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function resetData(){
+      if(!adminConnecte){alert("Accès refusé. Connectez-vous en tant qu'administrateur.");return;}
+      if(confirm("Voulez-vous vraiment supprimer toutes les inscriptions ?")){
+        inscriptions={A:[],B:[],C:[]};
+        saveData();updatePlacesDisplay();displayInscriptions();
+        alert("✅ Toutes les inscriptions ont été supprimées.");
+      }
+    }
+
+    function loginAdmin(){
+      const input=document.getElementById('adminPassword').value.trim();
+      const msg=document.getElementById('adminMessage');
+      if(input==="admin123"){
+        adminConnecte=true;
+        document.getElementById('adminPanel').classList.remove('hidden');
+        msg.className='message success';
+        msg.textContent='✅ Connexion réussie. Outils administrateur activés.';
+      } else {
+        msg.className='message error';
+        msg.textContent='❌ Mot de passe incorrect.';
+      }
+    }
+
+    document.getElementById('inscriptionForm').addEventListener('submit', e=>{
+      e.preventDefault();
+      const nom=document.getElementById('nom').value.trim();
+      const prenom=document.getElementById('prenom').value.trim();
+      const email=document.getElementById('email').value.trim().toLowerCase();
+      const g=document.querySelector('input[name="groupe"]:checked');
+      const msg=document.getElementById('message');
+      if(!g){msg.className='message error';msg.textContent='⚠️ Veuillez sélectionner un groupe';return;}
+      const v=g.value;
+      const dejaInscrit=Object.values(inscriptions).some(l=>l.some(s=>s.email===email));
+      if(dejaInscrit){msg.className='message error';msg.textContent='⚠️ Cet étudiant est déjà inscrit à un groupe.';return;}
+      if(inscriptions[v].length>=MAX_PAR_GROUPE){msg.className='message error';msg.textContent='⚠️ Le groupe '+v+' est complet !';return;}
+      inscriptions[v].push({nom,prenom,email});
+      saveData();updatePlacesDisplay();
+      msg.className='message success';
+      msg.textContent=`✅ Inscription réussie ! ${prenom} ${nom} est inscrit(e) au groupe ${v}`;
+      e.target.reset();
+      setTimeout(()=>msg.style.display='none',5000);
+    });
+
+    loadData();
   </script>
 </body>
 </html>
